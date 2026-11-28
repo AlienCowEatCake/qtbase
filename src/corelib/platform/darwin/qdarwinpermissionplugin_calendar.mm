@@ -20,12 +20,18 @@
     case EKAuthorizationStatusRestricted:
     case EKAuthorizationStatusDenied:
         return Qt::PermissionStatus::Denied;
+#if QT_MACOS_IOS_PLATFORM_SDK_EQUAL_OR_ABOVE(140000, 170000)
     case EKAuthorizationStatusFullAccess:
+#else
+    case EKAuthorizationStatusAuthorized:
+#endif
         return Qt::PermissionStatus::Granted;
+#if QT_MACOS_IOS_PLATFORM_SDK_EQUAL_OR_ABOVE(140000, 170000)
     case EKAuthorizationStatusWriteOnly:
         return accessMode == QCalendarPermission::WriteOnly
             ? Qt::PermissionStatus::Granted
             : Qt::PermissionStatus::Denied;
+#endif
     }
 
     qCWarning(lcPermissions) << "Unknown permission status" << status << "detected in" << self;
@@ -57,10 +63,18 @@
         callback([self checkPermission:permission]);
     };
 
-    if (accessMode == QCalendarPermission::WriteOnly)
-        [self.eventStore requestWriteOnlyAccessToEventsWithCompletion:completionHandler];
-    else
-        [self.eventStore requestFullAccessToEventsWithCompletion:completionHandler];
+#if QT_MACOS_IOS_PLATFORM_SDK_EQUAL_OR_ABOVE(140000, 170000)
+    if (@available(macOS 14.0, iOS 17.0, *)) {
+        if (accessMode == QCalendarPermission::WriteOnly)
+            [self.eventStore requestWriteOnlyAccessToEventsWithCompletion:completionHandler];
+        else
+            [self.eventStore requestFullAccessToEventsWithCompletion:completionHandler];
+#else
+    if (false) {
+#endif
+    } else {
+        [self.eventStore requestAccessToEntityType:EKEntityTypeEvent completion:completionHandler];
+    }
 }
 
 @end

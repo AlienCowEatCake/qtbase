@@ -68,7 +68,6 @@ qt_internal_add_plugin(QCocoaIntegrationPlugin
         ${FWMetal}
         ${FWQuartzCore}
         ${FWUniformTypeIdentifiers}
-        ${FWScreenCaptureKit}
         Qt::Core
         Qt::CorePrivate
         Qt::Gui
@@ -105,6 +104,11 @@ qt_internal_add_resource(QCocoaIntegrationPlugin "qcocoaresources"
         "/qt-project.org/mac/cursors"
     FILES
         ${qcocoaresources_resource_files}
+)
+
+qt_internal_extend_target(QCocoaIntegrationPlugin CONDITION FWScreenCaptureKit
+    LIBRARIES
+        ${FWScreenCaptureKit}
 )
 
 ## Scopes:
